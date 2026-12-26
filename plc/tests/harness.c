@@ -16,6 +16,10 @@ extern unsigned long long common_ticktime__;
 static unsigned long tick = 0;
 static int fails = 0;
 
+/* Defined in the generated Config0.c. */
+void config_init__(void);
+void config_run__(unsigned long tick);
+
 static void scan(int level) { *__MW0 = level; config_run__(tick++); }
 
 static void check(const char *what, int level, int pump, int hi, int lo, int trip) {
