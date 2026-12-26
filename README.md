@@ -1,5 +1,7 @@
 # ics-security-lab
 
+![tests](https://github.com/gjohal78/ics-security-lab/actions/workflows/tests.yml/badge.svg)
+
 A self-contained **industrial control system (ICS) security lab** that runs on
 Docker. A real PLC runtime (OpenPLC) controls a simulated water tank over
 Modbus/TCP; a web HMI reads it; an attacker container performs recon, command
@@ -85,8 +87,9 @@ host network namespace (works on Linux and Docker Desktop).
 ## Attacks and detection
 
 Each attack maps to a Suricata rule; in the segmented build the firewall also
-blocks the ones coming from the corporate zone. Full results, including measured
-time-to-detect, are in **[`docs/results.md`](docs/results.md)**.
+blocks the ones coming from the corporate zone. Results are in
+**[`docs/results.md`](docs/results.md)**; time-to-detect is not recorded yet and
+comes from running the harness below.
 
 | Attack | Technique | Detected (Suricata) | Blocked with zones |
 |---|---|---|---|
@@ -97,6 +100,16 @@ time-to-detect, are in **[`docs/results.md`](docs/results.md)**.
 
 Regenerate the results on your machine with `python3 run_experiments.py`, which
 runs every attack under both topologies and writes `docs/results.md`.
+
+## Tests
+
+```bash
+(cd simulator && pip install -r requirements-dev.txt && pytest -q)   # tank physics, 18 tests
+(cd hmi && pip install -r requirements-dev.txt && pytest -q)         # HMI, 21 tests
+plc/tests/run_tests.sh                                               # PLC logic, compiled from the ST source
+```
+
+CI runs all three on every push. The Docker lab and the attacks are run by hand.
 
 ## Lessons learned
 
@@ -145,15 +158,6 @@ runs every attack under both topologies and writes `docs/results.md`.
   sensors, build-from-git, capabilities, and a reproducible multi-topology harness.
 - **Python** — the process simulator, the HMI service, the attack tooling, and
   the experiment runner, with unit tests for the physics and the HMI.
-
-## Repository metadata
-
-**Suggested one-line description:**
-> Docker ICS/OT security lab — OpenPLC + Modbus water-tank process, attacks, and Suricata/Zeek detection, with a segmented defence-in-depth build.
-
-**Suggested topics:** `ics-security` `ot-security` `scada` `modbus` `openplc`
-`plc` `suricata` `zeek` `intrusion-detection` `network-segmentation`
-`defense-in-depth` `iec-62443` `docker` `cybersecurity`
 
 ## License
 
